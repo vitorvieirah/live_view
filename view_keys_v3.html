@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MEM Live View - Key</title>
+
+<style>
+:root {
+    --bg-color: #000;
+    --text-main: #ffffff; 
+    --header-bg: rgba(20,20,20,0.9);
+    --header-text: #888;
+    --region-main: #00b7ff;
+    --surface-color: #000;
+}
+
+body { 
+    background: var(--bg-color);
+    color: var(--header-text);
+    font-family: 'Segoe UI', sans-serif; 
+    margin: 0;
+    /*overflow: hidden; */
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh; 
+}
+
+/* HEADER */
+.header-mem {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 30px;
+    background: var(--header-bg);
+    height: 50px;
+}
+/* =====================================================
+1. GRID GERAL
+=======================================================*/
+/* LAYOUT PRINCIPAL EM DUAS COLUNAS */
+.main-layout {
+    display: flex;
+    flex-direction: row;
+    flex: 1;
+    width: 100%;
+    overflow: hidden;
+}
+
+/* COLUNA DA ESQUERDA (Empilhada) */
+.left-column {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    align-items: center;
+    padding: 10px;
+}
+
+/*=============================================================================================
+VU de Dinâmica
+============================================================================================ */
+.intensity-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+}
+
+/* --- NOVO VU DINÂMICA --- */
+.vu-meter {
+    display: flex;
+    gap: 8px;
+    align-items: flex-end;
+    height: 45px;
+    margin-bottom: 8px;
+}
+
+.vu-bar {
+    width: 30px;
+    height: 15px;
+    background-color: #1a1a1a; /* Led desligado */
+    border-radius: 3px;
+    transition: all 0.2s ease;
+}
+
+/* Cores específicas do seu print */
+.active-1 { background-color: #005a2b; color: #005a2b; } /* Verde Escuro */
+.active-2 { background-color: #00FF88; color: #00FF88; } /* Verde Claro */
+.active-3 { background-color: #FFFF00; color: #FFFF00; } /* Amarelo */
+.active-4 { background-color: #FF8800; color: #FF8800; } /* Laranja */
+.active-5 { background-color: #FF0000; color: #FF0000; } /* Vermelho */
+
+/* 5 Níveis de Frequência de Piscar */
+/* ANIMAÇÃO DE BRILHO DISPERSO (BLOOM) */
+@keyframes neon-glow-pulse {
+    0%, 100% { 
+        text-shadow: 
+            0 0 15px currentColor,
+            0 0 40px currentColor,
+            0 0 70px currentColor;
+        filter: brightness(1.3);
+    }
+    50% { 
+        text-shadow: 
+            0 0 10px currentColor,
+            0 0 25px currentColor;
+        filter: brightness(1);
+    }
+}
+
+.speed-1 { animation: neon-glow-pulse 1.5s infinite ease-in-out; }
+.speed-2 { animation: neon-glow-pulse 1.2s infinite ease-in-out; }
+.speed-3 { animation: neon-glow-pulse 0.9s infinite ease-in-out; }
+.speed-4 { animation: neon-glow-pulse 0.5s infinite ease-in-out; }
+.speed-5 { animation: neon-glow-pulse 0.2s infinite linear; }
+
+.intensity-label {
+    font-size: 2.2vw;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 3px;    
+    text-shadow: /* O brilho disperso (Bloom) usando a mesma cor da letra */
+        0 0 12px currentColor, 
+        0 0 25px currentColor;    
+    transition: all 0.3s ease;
+    padding: 5px 15px;
+    display: inline-block;
+}
+
+/*------------------------------------------------------------------
+2. LINHA DE REGIÃO E CUE (DICA) 
+-------------------------------------------------------------------*/
+.info-row {
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    width: 90%;
+    margin: 0 auto 10px auto;  
+    gap: 0; /* Garante que fiquem colados */ 
+}
+
+.region-box {
+    flex: 1;
+    background: #000;
+    border: 2px solid #fdfd49;
+    padding: 10px 30px;
+    font-size: 1.4vw;
+    font-weight: 500;
+    color: #fdfd49;
+    text-transform: uppercase;
+    border-radius: 4px 0 0 4px; /* Remove o arredondamento da esquerda para colar na Região */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-width: 150px; /* Impede que o box suma se não houver texto, mas permite expandir */
+    white-space: nowrap;/* Mantém o nome da região em uma linha */
+}
+
+.cue-box {
+    flex: 1;
+    background: #fdfd49;
+    color: #000;
+    padding: 10px 20px;
+    font-size: 1.4vw;
+    font-weight: 500;
+    border-radius: 0 4px 4px 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    border: 2px solid #fdfd49;
+    min-width: 150px;
+    /* Diferente da região, a Cue pode ter textos longos.*/
+}
+
+/* =====================================================
+3. GRID DE ACORDES ATUAL
+=======================================================*/
+
+    /* ----------------------------------------------------------------------
+    3.1 GRID GERAL(Acordes atual) - Define limites, hierarquia e alinhamentos
+    dos elementos dentro do bloco que mostra ciclo(sequencia harmônica) atual
+    -----------------------------------------------------------------------*/
+    .chord-grid-container {
+        width: 95%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    /* ----------------------------------------------------------------------
+    3.2 SLOTS DE COMPASSOS - Cria, organiza e alinha os slots de compassos,
+    ou seja, estrutura de espaço onde os elementos de compasso aparecerão.
+    -----------------------------------------------------------------------*/
+    .chord-grid { 
+        display: flex; 
+        flex-direction: row;         /* Em conjunto com a linha de cima, cria uma linha infinita */
+        gap: 1.5vw;                  /* Espaço entre os Slots */
+        justify-content: center;     /* Alinha no centro */
+        align-items: stretch;        /* Padroniza altura dos slots */
+        width: 98%;                  /* Espaço lateral p/ ñ encostar nas bordas */
+        perspective: 1000px;         /* Efeito 3D */
+    }
+
+    /* ----------------------------------------------------------------------
+    3.3 BOX DE COMPASSOS - Desenha os blocos que representa cada compasso.
+    Organiza, delimita, alinha, estiliza e exibe os acordes dentro de cada
+    bloco(quadradinho) que representa cada compasso
+    -----------------------------------------------------------------------*/
+    .chord-box {
+    /* LOGICA 1: Ocupar espaço igualitário no grid */
+    flex: 1; 
+    min-width: 120px;            /* Não deixa sumir em telas pequenas */
+    max-width: 300px;            /* Não deixa virar um outdoor em telas ultra-wide */
+
+    /* LOGICA 2: Geometria de visor (2 de largura por 1 de altura) */
+    aspect-ratio: 2 / 1; 
+
+    /* LOGICA 3: Texto como centro das atenções */
+    display: flex;               
+    align-items: center;
+    justify-content: center;
+    
+    /* LOGICA 4: Correção da Segoe UI */
+    padding-bottom: 1.5vh; /* Diminuí levemente para não "subir" demais */
+    line-height: 0;
+    font-size: clamp(2rem, 6vw, 5rem);
+    font-weight: 900;
+
+    /* LOGICA 5: Estética de Hardware */
+    color: #bbb;
+    background: #1a1a1a;
+    border-radius: 12px;
+    border: 2px solid #333;
+    box-shadow: 0 4px 0 #000;
+    
+    /* LOGICA 6: Preparação para o movimento (Transform) */
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    box-sizing: border-box;
+    }
+
+    /* ----------------------------------------------------------------------
+    3.4 BOX DE COMPASSOS ATIVO - Como ele fica quando estiver ativo
+    -----------------------------------------------------------------------*/
+    .chord-box.active {
+        color: #000 !important; 
+        background: linear-gradient(180deg, #00FF88 0%, #008844 100%);
+        border-color: #00FF88;
+        box-shadow: 0 0 30px rgba(0, 255, 136, 0.4),
+                    inset 0 4px 4px rgba(255, 255, 255, 0.5);
+        transform: translateY(-5px);
+        z-index: 10;
+    }
+
+    /* ----------------------------------------------------------------------
+    3.5 BOX DE COMPASSOS PASSADOS - Como ele fica depois que os acorde ja passaram
+    -----------------------------------------------------------------------*/
+    .chord-box.passed {
+        color: #444;
+        background: #0d0d0d;
+        border-color: #222;
+        opacity: 0.7;
+        box-shadow: none;
+        transform: scale(0.95);
+    }
+    .progress-bg { 
+        width: 100%; 
+        height: 10px; 
+        background: #111; 
+        margin-top: 15px; 
+        border-radius: 5px; 
+        overflow: hidden; 
+    }
+
+    .cycle-progress-fluid { 
+        height: 100%; 
+        width: 0%; 
+        background: #00FF88; 
+        box-shadow: 0 0 20px #00FF88; 
+        transition: width 0.1s linear; 
+    }
+
+/*=================================================================================
+ 4. GRID DE ACORDE DO PRÓXIMO CICLO
+ ================================================================================*/
+.footer-group { 
+    display: flex; 
+    flex-direction: column; 
+    align-items: center; 
+    gap: 2px; 
+    width: 100%;
+    margin-top: 10px;
+}
+
+
+/* Estilo para os textos "PRÓXIMO" e "LETRA" */
+.footer-label {
+    font-size: 0.8vw; /* Bem pequeno para não brigar com o conteúdo */
+    font-weight: 500;
+    color: #555; /* Cor cinza escura para ficar discreto */
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 5px;
+    width: 100%;
+    text-align: center;
+}
+
+/* Linha separadora entre os blocos */
+.footer-separator {
+    width: 70%; /* Não ocupa a tela toda, fica centralizado */
+    height: 3px;
+    background: linear-gradient(90deg, transparent, #333, transparent);
+    margin: 15px 0;
+    opacity: 0.7;
+}
+
+.next-grid { 
+    display: flex; 
+    flex-direction: row; 
+    gap: 0.8vw; /* Proporcional ao gap principal (1.5vw) */
+    justify-content: center;
+    width: 60%; /* Mais estreito que o principal (98%) para dar hierarquia */
+    margin-bottom: 10px;
+}
+
+.next-box { 
+    /* Herdando a Geometria e Estilo do Principal */
+    flex: 1;
+    aspect-ratio: 2 / 1; 
+    display: flex; 
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px; /* Bordas proporcionais */
+    
+    /* Cores e Sombra de Hardware (Baseado no seu design) */
+    color: #888; /* Fonte mais apagada */
+    background: #111; 
+    border: 1px solid #222;
+    box-shadow: 0 2px 0 #000;
+    opacity: 0.6; /* Fica em segundo plano */
+    
+    /* Fonte Proporcional */
+    font-size: 3vw; 
+    font-weight: 900;
+    line-height: 0;
+    padding-bottom: 0.8vh; /* Correção ótica proporcional */
+    
+    transition: all 0.2s ease;
+    box-sizing: border-box;
+}
+
+/* O "Brilho" de quando o próximo ciclo está prestes a entrar */
+.next-box.highlight {
+    opacity: 1 !important;
+    color: #222222 !important; 
+    background: linear-gradient(180deg, #fdfd49 0%, #b19101 100%);
+    border-color: #ffff94;
+    box-shadow: 0 0 30px rgba(251, 255, 0, 0.4),
+                    inset 0 4px 4px rgba(255, 255, 255, 0.5);
+    transform: translateY(-5px);
+    z-index: 10;
+}
+
+.lyrics-text { 
+    font-size: 3vw; 
+    font-weight: 500; 
+    color: var(--text-main); 
+    text-transform: uppercase; 
+    text-align: center; 
+}
+
+/* COLUNA DA DIREITA (POST-IT) */
+.postit-container {
+    flex: 0 0 260px;
+    display: flex;
+    justify-content: center;
+    padding-top: 20px;
+}
+
+.postit-content {
+    background: #FFED9D;
+    width: 220px;
+    min-height: 520px;
+    padding: 40px 15px;
+    box-shadow: 10px 10px 30px rgba(0,0,0,0.6);
+    position: relative;
+    text-align: center;
+    border-radius: 2px;
+}
+
+.postit-header { 
+    font-weight: 900; 
+    border-bottom: 2px solid rgba(0,0,0,0.1); 
+    margin: -40px -15px 15px -15px; /* Compensa o padding do postit-content */
+    padding: 10px 0;
+    color: #000; 
+    font-size: 1.2vw;
+    width: calc(100% + 30px); /* Ajuste exato da largura */
+    transition: background-color 0.3s ease;
+}
+
+#personal-notes { 
+    font-size: 1.6vw; 
+    font-weight: 800; 
+    color: #111; 
+    line-height: 1.4; 
+    font-family: 'Arial Black', sans-serif;
+}
+
+/*==================================================================================================
+ANIMAÇÃO DE ALERTA
+==================================================================================================*/
+@keyframes alert-glow-master {
+    0%, 100% { 
+        filter: brightness(1);
+        box-shadow: 0 0 5px rgba(255, 0, 0, 0);
+    }
+    50% { 
+        filter: brightness(1.2);
+        box-shadow: 0 0 30px rgba(255, 0, 0, 0.8);
+        background-color: #ffdbdb;
+    }
+}
+
+    /*-----------------------------------------------------------------------------------------------
+    SETORES EM ALERTA
+    -----------------------------------------------------------------------------------------------*/
+    .alert-active-postit {
+        border: 3px solid #ff0000 !important;
+        animation: alert-glow-master 0.6s infinite ease-in-out !important;
+    }
+
+    .alert-active-postit .postit-header {
+        background-color: #ff0000 !important;
+        color: #ffffff !important;
+    }
+
+    .alert-active-cue {
+        color: #ff0000 !important;
+        text-shadow: 0 0 15px #ff0000;
+        animation: alert-glow-master 0.6s infinite ease-in-out !important;
+        /* Aqui não usamos background-color para não manchar o fundo da letra */
+        background: transparent !important; 
+    }
+
+/* Lógica de cores para o Tema Claro */
+body.light-mode {
+    --bg-color: #f0f0f0;
+    --header-bg: #e0e0e0;
+    --header-text: #333;
+    --text-main: #008844;
+}
+
+/* Garante que o Post-it e outros textos fiquem legíveis no modo claro */
+body.light-mode .postit-content {
+    background: #fff9e0;
+    box-shadow: 5px 5px 15px rgba(0,0,0,0.1);
+}
+
+body.light-mode .intensity-label {
+    filter: brightness(0.8); /* Ajusta o amarelo para não sumir no branco */
+}
+
+body.light-mode .next-box {
+    color: #444;
+}
+
+/* =====================================================
+   RESPONSIVIDADE (PARA CELULAR/TELAS PEQUENAS)
+=======================================================*/
+@media (max-width: 800px) {
+    /*-----------------------------------------------------------------------------------
+    1. O Layout principal deixa de ser linha e vira uma pilha (coluna)
+    -----------------------------------------------------------------------------------*/
+    .main-layout {
+        flex-direction: column;
+        overflow-y: auto; /* Permite rolar para baixo para ver a nota se a tela for curta */
+    }
+
+    /*-----------------------------------------------------------------------------------
+    2. O Post-it deixa de ter largura fixa e ocupa a largura toda
+    ------------------------------------------------------------------------------------*/
+    .postit-container {
+        flex: 0 0 auto;          /* Permite que ele cresça conforme o conteúdo */
+        width: 90vw;             /* Ocupa quase toda a largura do celular */
+        margin: 2vw auto;        /* Centraliza com respiro nas laterais */
+        padding: 20px 0;
+        min-height: auto;        /* Remove a altura mínima gigante para não sobrar buraco */
+    }
+
+    .postit-content {
+        width: 90%;      /* Centraliza o papel do post-it na tela do celular */
+        min-height: auto; /* Deixa o papel encolher se tiver pouca nota */
+        max-height: 35vh; /* Impede que ele ocupe mais de 35% da altura da tela */
+        overflow-y: auto; /* Se o músico escrever a Bíblia no KEYS, aparece uma rolinha dentro do papel */
+        margin: 0 auto;
+    }
+
+    .postit-header {
+        font-size: 6vw !important;
+    }
+    
+    /*------------------------------------------------------------------------------------
+    3. Ajuste do Grid para não "esmagar" os acordes
+    ------------------------------------------------------------------------------------*/
+    .chord-grid-container {
+        width: 100% !important;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        overflow: hidden; /* Impede que a barra de progresso saia da tela */
+    }
+
+    .chord-grid {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important; /* Força linha única */
+        overflow-x: auto !important;  /* Ativa o scroll horizontal */
+        gap: 12px !important;
+        width: 100vw !important;      /* Ocupa a largura total do visor */
+        padding: 15px 10px !important;
+        justify-content: flex-start !important;
+        scrollbar-width: none;        /* Esconde barra no Firefox */
+    }
+
+    .chord-grid::-webkit-scrollbar { display: none; } /* Esconde barra no Android/Chrome */
+
+    .chord-box {    
+    width: 20vw;         /* Largura dinâmica: 4 boxes caberão lado a lado com respiro */     
+    height: 14vw;        /* Altura dinâmica para não empurrar o que está embaixo */
+    min-width: auto;
+    font-size: 7vw !important; /* Fonte proporcional: Garante que o acorde não "exploda" para fora */
+    padding-bottom: 0.5vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+    /*-----------------------------------------------------------------------------------
+    GRID PRÓXIMO ACORDE
+    ------------------------------------------------------------------------------------*/
+    .next-grid {
+        width: 80% !important; /* Ganha largura no celular */
+        gap: 5px;
+    }
+
+    .next-box {
+        width: 18vw;
+        height: 10vw;
+        font-size: 3.5vw !important;
+        padding-bottom: 0.3vh;
+    }
+
+    /*-----------------------------------------------------------------------------------
+    LETRA DA MÚSICA
+    ------------------------------------------------------------------------------------*/
+    .lyrics-text {
+        font-size: 6vw !important; /* Aumenta significativamente no celular */
+        margin-top: 10px;
+        line-height: 1.2;
+    }
+
+    .footer-label {
+        font-size: 2vw !important; /* Aumenta o rótulo para ficar legível no celular */
+        margin-bottom: 8px;
+        color: #888; /* No celular, um cinza um pouco mais claro ajuda na leitura */
+    }
+
+    .footer-separator {
+        width: 70%; /* No celular o separador pode ser um pouco mais largo */
+        margin: 12px 0;
+    }
+
+    
+    /*------------------------------------------------------------------------------------
+    3. AJUSTA OS TEXTOS AUXILIARES
+    ------------------------------------------------------------------------------------*/
+    .intensity-label {
+        font-size: 6vw !important;
+    }
+
+    .region-box {
+        font-size: 4vw !important;
+        padding: 5px 15px;
+    }
+
+    .cue-box {
+        font-size: 4vw !important;
+        min-width: 180px;
+    }
+
+    /*------------------------------------------------------------------------------------
+    TEXTO DENTRO DO POST-IT
+    ------------------------------------------------------------------------------------*/
+    #personal-notes {
+        font-size: 5vw !important; /* Deixa as anotações Keys legíveis no celular */
+    }
+
+}
+
+</style>
+</head>
+
+<!-- =================================================
+ BLOCO HTML
+===================================================-->
+
+<body class="dark-mode">
+
+<header class="header-mem">
+    <div style="font-weight: 900; color: #fff;">MEM Live View</div>
+    <button onclick="toggleTheme()" style="cursor:pointer; background:none; border:1px solid #444; color:#888; padding:4px 10px;">🌓 TEMA</button>
+</header>
+
+<div class="main-layout">
+    <div class="left-column">
+
+        <div class="info-row">
+            <div id="region-display" class="region-box">---</div>
+            <div id="cue-display" class="cue-box">SEM INSTRUÇÕES</div>
+        </div>
+        
+        <div class="intensity-section">
+            <div class="vu-meter" id="vu-meter">
+                <div class="vu-bar"></div>
+                <div class="vu-bar"></div>
+                <div class="vu-bar"></div>
+                <div class="vu-bar"></div>
+                <div class="vu-bar"></div>
+            </div>
+            <div id="intensity-display" class="intensity-label">DINÂMICA</div>
+        </div>        
+
+        <div class="chord-grid-container">
+            <div id="main-grid" class="chord-grid"></div>
+            <div class="progress-bg">
+                <div id="cycle-progress" class="cycle-progress-fluid"></div>
+            </div>
+        </div>
+
+        <div class="footer-group">
+            <div class="footer-label">PRÓXIMO</div>
+            <div id="next-grid" class="next-grid"></div>
+            <div class="footer-separator"></div>
+            <div class="footer-label">LETRA</div>
+            <div id="lyrics-display" class="lyrics-text">AGUARDANDO...</div>
+        </div>
+    </div>
+
+    <aside class="postit-container">
+        <div class="postit-content">            
+            <div class="postit-header">🎹 KEYS</div>
+            <div id="personal-notes">Sem notas.</div>
+        </div>
+    </aside>
+</div>
+
+<script src="main.js"></script>
+<script>
+    
+/* [JS] - Funções de Interface */
+function toggleTheme(){
+    document.body.classList.toggle("light-mode");
+    localStorage.setItem("tema_mem", document.body.classList.contains("light-mode")?"light":"dark");
+}
+
+if(localStorage.getItem("tema_mem")==="light") document.body.classList.add("light-mode");
+
+function unescape_newline(v){
+    return v.replace(/\\n/g,"<br>").replace(/\\t/g,"\t");
+}
+
+// Mover para fora melhora a performance
+function getTagContent(text, tag) {
+    if(!text) return ""; 
+    var regex = new RegExp(tag.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + "\\s*([\\s\\S]*?)(?=\\s*\\[|$)", "i");
+    var match = text.match(regex);
+    return match ? match[1].trim() : "";
+}
+
+/* [JS] - Resposta do WebRemote do Reaper */
+function wwr_onreply(results){
+    var ar = results.split("\n");
+    var data = {};
+
+    // 1. PRIMEIRO: Preenchemos o objeto data (IMPORTANTE)
+    for(var x=0; x<ar.length; x++){
+        var tok = ar[x].split("\t");
+        if(tok[1]==="XR_Lyrics") data[tok[2]] = tok[3];
+    }
+
+    // 2. AGORA definimos as variáveis de controle com os dados já carregados
+    var rawNotes = data.personal_notes_raw || "";
+    var tagsNoRadar = data.tags_on_radar || ""; 
+    var cueAlertAtivo = (data.cue_alert === "1");
+    var intensityTxt = document.getElementById("intensity-display");
+    var vuContainer = document.getElementById("vu-meter");
+    var cueBox = document.getElementById("cue-display");
+    var regBox = document.getElementById("region-display");
+    var notesEl = document.getElementById("personal-notes");
+    var postitContent = document.querySelector(".postit-content");
+
+    // --- ATUALIZAÇÃO DAS NOTAS NO POST-IT ---
+    if(notesEl) {
+        // Extrai apenas o que está depois de [KEYS] ou mostra tudo se não tiver tag
+        var cleanNotes = getTagContent(rawNotes, "[KEYS]");
+        notesEl.innerHTML = cleanNotes !== "" ? unescape_newline(cleanNotes) : "Sem notas.";
+    }
+
+    // --- LÓGICA DE ALERTAS ---
+    // 1. Alerta da CUE
+    if (cueAlertAtivo) {
+        if(cueBox) cueBox.classList.add("alert-active-cue");
+    } else {
+        if(cueBox) cueBox.classList.remove("alert-active-cue");
+    }
+
+    // 2. Alerta do POST-IT (Pisca se houver [KEYS] no radar)
+    if (tagsNoRadar.includes("[KEYS]")) {
+        if(postitContent) postitContent.classList.add("alert-active-postit");
+    } else {
+        if(postitContent) postitContent.classList.remove("alert-active-postit");
+    }
+
+    // --- DINÂMICA DE INTENSIDADE (VU) ---
+    var dVal = parseInt(data.dyn_value || 0); 
+    var bars = vuContainer.getElementsByClassName("vu-bar");
+    const levelsMap = {
+        0: { name: "DINÂMICA", color: "#444", speed: "" },
+        1: { name: "SUAVE", color: "#005a2b", speed: "speed-1" },
+        2: { name: "FRACO", color: "#00FF88", speed: "speed-2" },
+        3: { name: "MODERADO", color: "#FFFF00", speed: "speed-3" },
+        4: { name: "FORTE", color: "#FF8800", speed: "speed-4" },
+        5: { name: "EXPLOSIVO", color: "#FF0000", speed: "speed-5" }
+    };
+    var current = levelsMap[dVal] || levelsMap[0];
+
+    if(intensityTxt) {
+        intensityTxt.innerText = current.name;
+        intensityTxt.style.color = current.color;
+        intensityTxt.className = "intensity-label " + current.speed;
+    }
+
+    for(var i = 0; i < 5; i++) {
+        bars[i].className = "vu-bar"; 
+        if(i < dVal) {
+            bars[i].classList.add("active-" + (i + 1), current.speed);
+            bars[i].style.animationDelay = (i * 0.05) + "s";
+        }
+    }
+
+    // --- CUE E REGIÃO ---
+    if(cueBox) cueBox.innerText = (data.cue_display && data.cue_display !== "") ? data.cue_display : "PADRÃO";
+    if(regBox) regBox.innerText = (data.region_name || "---").toUpperCase();
+
+    // --- GRID DE ACORDES E PROGRESSO ---
+    var count = parseInt(data.cycle_count || 0);
+    var grid = document.getElementById("main-grid");
+    var ngrid = document.getElementById("next-grid");
+
+    if(count > 0 && grid) {
+        if(grid.children.length !== count) {
+            grid.innerHTML = ""; ngrid.innerHTML = "";
+            for(var i=0; i<count; i++) {
+                grid.innerHTML += `<div id="c${i}" class="chord-box"></div>`;
+                ngrid.innerHTML += `<div id="n${i}" class="next-box"></div>`;
+            }
+        }
+
+        var activeIdx = parseInt(data.chord_active_idx);
+        var triggerNext = data.trigger_next === "1";
+        var progEl = document.getElementById("cycle-progress");
+        if(progEl) progEl.style.width = (data.dyn_progress || 0) + "%";
+
+        for(var i=0; i<count; i++){
+            var cEl = document.getElementById("c"+i);
+            if(cEl) {
+                cEl.innerText = data["grid_chord_"+i] || "";
+                cEl.classList.remove("active", "passed");
+                if(i < activeIdx) cEl.classList.add("passed");
+                else if(i === activeIdx) cEl.classList.add("active");
+            }
+            var nEl = document.getElementById("n"+i);
+            if(nEl) {
+                nEl.innerText = data["next_chord_"+i] || "";
+                nEl.classList.toggle("highlight", triggerNext && i === 0);
+            }
+        }
+    }
+
+    // --- LETRAS ---
+    var lyrEl = document.getElementById("lyrics-display");
+    if(lyrEl) lyrEl.innerHTML = (data.text && data.text !== "--XR-NO-TEXT--") ? unescape_newline(data.text) : "";
+}
+
+wwr_start();
+
+// Monta a requisição base
+var req = "GET/PROJEXTSTATE/XR_Lyrics/cycle_count;GET/PROJEXTSTATE/XR_Lyrics/chord_active_idx;GET/PROJEXTSTATE/XR_Lyrics/region_name;GET/PROJEXTSTATE/XR_Lyrics/trigger_next;GET/PROJEXTSTATE/XR_Lyrics/dyn_value;GET/PROJEXTSTATE/XR_Lyrics/cue_display;GET/PROJEXTSTATE/XR_Lyrics/cue_alert;GET/PROJEXTSTATE/XR_Lyrics/dyn_progress;GET/PROJEXTSTATE/XR_Lyrics/text;GET/PROJEXTSTATE/XR_Lyrics/personal_notes_raw;GET/PROJEXTSTATE/XR_Lyrics/tags_on_radar;";
+
+// Loop correto para buscar até 8 acordes (ajuste se precisar de mais)
+for(var i=0; i<8; i++){
+    req += "GET/PROJEXTSTATE/XR_Lyrics/grid_chord_" + i + ";GET/PROJEXTSTATE/XR_Lyrics/next_chord_" + i + ";";
+}
+
+// Inicia a repetição (30ms está ótimo para fluidez)
+wwr_req_recur(req, 30);
+</script>
+</body>
+</html>

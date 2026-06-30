@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MEM - Monitor do Cantor Pro</title>
+
+<style>
+
+:root{
+--bg-color:#000;
+--text-main:#00FF00;
+--text-next:#008800;
+--header-bg:rgba(20,20,20,0.9);
+--header-text:#888;
+--region-main:#00b7ff;
+--text-base:#ffffff;
+}
+
+body.light-mode{
+--bg-color:#f0f0f0;
+--text-main:#000;
+--text-next:#555;
+--header-bg:#e0e0e0;
+--header-text:#333;
+--region-main:#0066cc;
+--text-base:#000000;
+}
+
+body{
+background:var(--bg-color);
+color:var(--text-base);
+font-family:'Segoe UI',Roboto,sans-serif;
+margin:0;
+overflow:hidden;
+display:flex;
+flex-direction:column;
+height:100vh;
+}
+
+.header-mem{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:10px 30px;
+background:var(--header-bg);
+border-bottom:1px solid var(--header-text);
+}
+
+.container{
+flex-grow:1;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+text-align:center;
+padding:20px;
+position:relative;
+}
+
+/* ======================================================
+BARRA PROGRESSO
+====================================================== */
+
+.progress-region-container{
+width:100%;
+height:6px;
+background:rgba(128,128,128,.2);
+position:absolute;
+top:0;
+left:0;
+z-index:10;
+}
+
+#region-bar{
+width:0%;
+height:100%;
+background:var(--text-main);
+box-shadow:0 0 10px var(--text-main);
+transition:width .1s linear;
+}
+
+/* ======================================================
+TIMELINE (CORRIGIDA PARA CENTRALIZAR)
+====================================================== */
+
+.timeline-wrapper{
+position:absolute;
+top:12px;
+width:100%;
+display:flex;
+justify-content:center; /* A mágica da centralização está aqui */
+pointer-events:none;
+}
+
+.timeline{
+display:flex;
+align-items:center;
+justify-content:center;
+gap:12px;
+white-space:nowrap;
+}
+
+/* ======================================================
+REGIÕES
+====================================================== */
+
+.region{
+opacity:.35;
+padding:2px 6px;
+border-bottom:2px solid transparent;
+transition:.2s;
+font-size:clamp(10px,1.1vw,16px);
+}
+
+.region.near{
+opacity:.8;
+font-size:clamp(12px,1.3vw,19px);
+}
+
+.region.active{
+opacity:1;
+font-size:clamp(15px,1.8vw,26px);
+font-weight:800;
+color:var(--region-main);
+border-bottom:3px solid var(--region-main);
+transform: scale(1.1);
+}
+
+.region.next{
+border-bottom:3px solid var(--text-main);
+animation:blink 1s infinite;
+}
+
+.divider{
+opacity:.35;
+color:var(--header-text);
+}
+
+@keyframes blink{
+0%{opacity:.3}
+50%{opacity:1}
+100%{opacity:.3}
+}
+
+/* ======================================================
+LETRA
+====================================================== */
+
+#display-texto{
+font-size:8vw;
+font-weight:900;
+color:var(--text-main);
+text-transform:uppercase;
+line-height:1.1;
+}
+
+.preview-box{
+margin-top:40px;
+width:70%;
+border-top:2px solid var(--header-text);
+padding-top:15px;
+}
+
+#display-proximo{
+font-size:3.5vw;
+color:var(--text-next);
+font-weight:700;
+text-transform:uppercase;
+opacity:.7;
+}
+
+#status-bar{
+height:10px;
+width:100%;
+position:fixed;
+bottom:0;
+background:#333;
+}
+
+</style>
+</head>
+
+<body>
+
+<header class="header-mem">
+<div>🎤 CANTOR</div>
+<div class="controles-header">
+<button onclick="toggleTheme()">🌓 TEMA</button>
+</div>
+</header>
+
+<div class="container">
+
+<div class="progress-region-container">
+<div id="region-bar"></div>
+</div>
+
+<div class="timeline-wrapper">
+<div class="timeline" id="timeline"></div>
+</div>
+
+<div id="display-texto">AGUARDANDO...</div>
+
+<div class="preview-box">
+<div id="display-proximo">---</div>
+</div>
+
+</div>
+
+<div id="status-bar"></div>
+
+<script src="main.js"></script>
+
+<script>
+
+var colors=["#333333","#00FF00","#FFFF00","#333333","#333333","#FF0000"];
+
+function simple_unescape(v){
+return v.replace(/\\n/g,"<br>").replace(/\\t/g,"\t").replace(/\\/g,"");
+}
+
+function toggleTheme(){
+document.body.classList.toggle("light-mode");
+localStorage.setItem("tema_mem",
+document.body.classList.contains("light-mode")?"light":"dark");
+}
+
+if(localStorage.getItem("tema_mem")==="light")
+document.body.classList.add("light-mode");
+
+/* ======================================================
+ABREVIAR REGIÕES
+====================================================== */
+
+function abreviar(nome){
+nome = nome.toUpperCase();
+var numero = nome.match(/\d+/);
+numero = numero ? numero[0] : "";
+var abrev="";
+
+if(nome.includes("INTRO")) abrev="INT";
+else if(nome.includes("VERSO")) abrev="V";
+else if(nome.includes("PRÉ") || nome.includes("PRE")) abrev="PRE";
+else if(nome.includes("REFR")) abrev="REF";
+else if(nome.includes("CORO")) abrev="COR";
+else if(nome.includes("PONTE")) abrev="PON";
+else if(nome.includes("FINAL")) abrev="FIM";
+else abrev=nome.slice(0,3);
+
+return abrev + numero;
+}
+
+/* ======================================================
+TIMELINE
+====================================================== */
+
+function montarTimeline(regions, atual){
+var timeline = document.getElementById("timeline");
+if(!regions || regions.length === 0) return;
+
+var html="";
+var atualIndex = regions.lastIndexOf(atual); // Usando lastIndexOf como no exemplo que você mandou
+if(atualIndex === -1) atualIndex = 0;
+
+var start = Math.max(0, atualIndex - 3);
+var end   = Math.min(regions.length - 1, atualIndex + 3);
+
+for(var i=start; i<=end; i++){
+    var cls="region";
+    if(i === atualIndex) cls+=" active";
+    else if(i === atualIndex-1 || i === atualIndex+1) cls+=" near";
+    
+    if(i === atualIndex+1) cls+=" next";
+
+    html+=`<div class="${cls}">${abreviar(regions[i])}</div>`;
+    if(i<end) html+=`<div class="divider">|</div>`;
+}
+
+timeline.innerHTML = html;
+}
+
+/* ======================================================
+REAPER
+====================================================== */
+
+var regions=[];
+var atual="";
+
+function wwr_onreply(results){
+var ar=results.split("\n");
+
+for(var x=0;x<ar.length;x++){
+    var tok=ar[x].split("\t");
+
+    if(tok[0]==="PROJEXTSTATE" && tok[1]==="XR_Lyrics"){
+
+        if(tok[2]==="text"){
+            var val=simple_unescape(tok[3]);
+            document.getElementById("display-texto").innerHTML=
+            (val===""||val==="--XR-NO-TEXT--")?"---":val;
+        }
+
+        if(tok[2]==="next"){
+            var val=simple_unescape(tok[3]);
+            document.getElementById("display-proximo").innerHTML=
+            (val===""||val==="--XR-NO-TEXT--")?"---":val;
+        }
+
+        if(tok[2]==="region_pct"){
+            document.getElementById("region-bar").style.width=tok[3]+"%";
+        }
+
+        if(tok[2]==="regions_all"){
+            regions = tok[3].split("|");
+        }
+
+        if(tok[2]==="region_name"){
+            atual = tok[3];
+        }
+    }
+
+    if(tok[0]==="TRANSPORT"){
+        document.getElementById("status-bar").style.background=colors[tok[1]];
+    }
+}
+// Monta a timeline a cada resposta para garantir sincronia
+montarTimeline(regions, atual);
+}
+
+wwr_start();
+
+wwr_req_recur(
+"GET/PROJEXTSTATE/XR_Lyrics/text;\
+GET/PROJEXTSTATE/XR_Lyrics/next;\
+GET/PROJEXTSTATE/XR_Lyrics/region_pct;\
+GET/PROJEXTSTATE/XR_Lyrics/region_name;\
+GET/PROJEXTSTATE/XR_Lyrics/regions_all;\
+TRANSPORT",30);
+
+</script>
+
+</body>
+</html>

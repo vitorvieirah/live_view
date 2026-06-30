@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>MEM Live View</title>
+
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#000000">
+    <link rel="icon" type="image/png" href="mem-lv/assets/logo_app.png">
+    <link rel="apple-touch-icon" href="mem-lv/assets/logo_app.png">
+    <link rel="manifest" href="/manifest.json">
+
+    <style>
+        /* ============================================================
+            SESSÃO 2: CSS (DESIGN RESPONSIVO E DINÂMICO)
+            ============================================================
+        */
+        :root {
+            --bg-color: #121212;
+            --card-bg: #1E1E1E;
+            --header-bg: #474747;
+            --accent-color: #BB86FC;
+            --text-color: #FFFFFF;
+            /* Usando unidades dinâmicas para o espaçamento */
+            --gap: clamp(10px, 2vw, 25px); 
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+            align-items: center;
+            /* Evita o "puxar para atualizar" no Chrome mobile */
+            overscroll-behavior-y: contain;
+        }
+
+        .header-logo {
+            /* Altere estes valores para ajustar o tamanho da logo */
+            width: auto;
+            height: clamp(50px, 10vh, 80px); /* Garante que a logo escale com a tela */
+            margin-bottom: 10px; /* Espaço entre a logo e o título */
+            display: inline-block;
+            object-fit: contain;
+        }
+
+        header {
+            flex: 0 0 auto; /* Não deixa o header esticar */
+            background-color: var(--header-bg); /* Aplica a faixa cinza */
+            padding: 2vh 0; /* Reduzi de 5vh para 2vh */
+            text-align: center;
+            align-items: center;
+            width: 100%;
+            box-sizing: border-box;
+            border-bottom: 2px solid #333; /* Borda sutil inferior para separação */
+        }
+
+        header h1 {
+            /* Título escala entre 1.2rem e 2.5rem dependendo da largura */
+            font-size: clamp(1.2rem, 5vw, 2.2rem);
+            margin: 0;
+        }
+
+        /* CONTAINER PRINCIPAL RESPONSIVO
+           Usamos Flexbox com 'wrap' para que os botões se ajustem 
+           conforme o tamanho da tela (Celular vs Tablet vs PC).
+        */
+        .menu-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-content: center; /* Centraliza os botões verticalmente no espaço que sobrar */
+            flex: 1; /* Ocupa o espaço restante da tela */
+            gap: var(--gap);
+            padding: 2vw;
+            width: 100%;
+            max-width: 1200px;
+            box-sizing: border-box;
+            overflow: hidden; /* Garante que nada saia daqui */
+        }
+
+        /* ESTILO DOS BOTÕES (MENU ITEMS)
+           O 'flex-basis' define o tamanho ideal, mas o 'flex-grow' 
+           permite que eles cresçam para ocupar o espaço.
+        */
+        
+        .menu-item {
+            background-color: var(--card-bg);
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            color: white;
+            border: 1px solid #333;
+            transition: all 0.2s ease;
+            
+            /* LARGURA DINÂMICA: 
+               Tenta manter 40% da largura no mobile (2 colunas) 
+               e reduz conforme a tela cresce. */
+            flex: 1 1 140px; 
+            max-width: 220px;
+            /* Altura baseada na largura (aspect-ratio) é melhor que vh fixo aqui */
+            aspect-ratio: 1 / 0.9; 
+            max-height: 25vh;
+            padding: 2vw;
+            box-sizing: border-box;
+        }
+
+        .menu-item:active {
+            transform: scale(0.95);
+            background-color: #333;
+        }
+
+        .menu-item img {
+            width: 64px;
+            height: 64px;
+            margin-bottom: 15px;
+            object-fit: contain;
+        }
+
+        .menu-item span {
+            font-size: 1rem;
+            font-weight: 500;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        footer {
+            flex: 0 0 auto; /* Não deixa o footer esticar */
+            margin-top: auto;
+            padding: 15px; /* Reduzi de 30px para 15px */
+            color: #666;
+            font-size: 0.8rem;
+        }
+
+        .menu-item img {
+            /* Imagem escala com a tela, mas tem limites */
+            width: clamp(35px, 8vw, 60px);
+            height: auto;
+            margin-bottom: 10px;
+        }
+
+        .menu-item span {
+            font-size: clamp(0.75rem, 2vw, 1rem);
+            text-align: center;
+        }
+
+        /* AJUSTES PARA PC E TELAS LARGAS (Evita o botão gigante na última linha) */
+        @media (min-width: 801px) {
+            .menu-item {
+                /* Desativamos o crescimento (0) para que o botão mantenha o tamanho dos outros */
+                flex: 0 1 200px; 
+                aspect-ratio: 1 / 1;
+            }
+        }
+
+        /* Ajustes para telas muito pequenas (Celulares antigos) */
+        @media (max-width: 800px), (orientation: portrait) {
+
+            .header-logo {
+                height: 50px; /* Tamanho fixo menor para o mobile */
+            }
+
+            .menu-container {
+                display: grid;
+                /* Mantemos 2 colunas para aproveitar a largura */
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); 
+                /* Ajusta as linhas automaticamente para preencher a tela */
+                grid-template-rows: repeat(5, 1fr); 
+                gap: 8px;
+                padding: 10px;
+                align-content: stretch;
+            }
+
+            .menu-item {
+                flex-direction: column; /* Ícone e texto lado a lado */
+                justify-content: center; /* Alinha o conteúdo à esquerda */
+                align-items: center;
+                padding: 1vh 1vh;
+                gap: 0.5vh; /* Espaço entre ícone e texto */
+                height: 100%;
+                max-height: none;
+                aspect-ratio: auto;
+            }
+
+            .menu-item img {
+                /* Reduz o tamanho do ícone para não empurrar a altura do botão */
+                width: clamp(20px, 6vh, 32px); 
+                height: auto;
+                margin-bottom: 0; /* Remove a margem inferior do modo vertical */
+            }
+
+            .menu-item span {
+                font-size: clamp(0.7rem, 3.5vw, 0.85rem);
+                text-align: left; /* Alinhamento do texto à esquerda */
+                text-transform: uppercase;
+                white-space: nowrap; /* Evita que o texto quebre em duas linhas */
+                overflow: hidden;
+                text-overflow: ellipsis; /* Se o texto for longo demais, coloca "..." */
+            }
+        }
+
+        /* AJUSTE PARA LANDSCAPE (CELULAR DEITADO OU TABLET) */
+        @media (orientation: landscape) and (max-height: 500px) {
+
+            .header-logo {
+                height: 30px; /* Logo bem pequena para não empurrar os botões */
+                margin-bottom: 5px;
+            }
+
+            header { padding: 10px; }
+            header h1 { font-size: 1.2rem; }
+            
+            .menu-container {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); 
+                gap: 8px;
+                padding: 5px 15px;
+                align-content: center;
+            }
+
+            .menu-item {
+                flex: 0 1 150px; /* Trava o tamanho para não esticar */
+                min-height: 80px;
+                aspect-ratio: auto; 
+                flex-direction: row; 
+                gap: 10px;
+            }
+            .menu-item img { 
+                width: 10vh; 
+                height: 10vh; 
+                margin: 2vh; 
+                object-fit: contain;
+            }
+
+            .menu-item span {
+                font-size: 0.8rem;
+                text-align: left;
+                white-space: nowrap;
+            }
+            
+            footer { 
+                display: none; /* Esconde o rodapé se a tela for muito pequena */
+            }
+        }
+        
+    </style>
+</head>
+<body>
+
+    <header>
+        <img src="mem-lv/assets/logo/logo_mem_redonda.png" alt="Logo" class="header-logo">
+        <h1 id="main-title">MEU ESPAÇO NO MINISTÉRIO</h1>
+        <p id="sub-title" style="font-size: 0.9rem; color: #888; margin-top: 5px;">LIVE VIEW MONITOR</p>
+    </header>
+
+    <main class="menu-container" id="grid-principal"></main>
+
+    <footer>
+        MEM Live View &copy; 2026 | SISTEMA DE MONITORIZAÇÃO
+    </footer>
+
+    <script>
+        /* ============================================================
+            SESSÃO 3: JAVASCRIPT (LÓGICA DINÂMICA)
+            ============================================================
+        */
+
+        /**
+         * MAPA DE CONFIGURAÇÃO (O coração do seu projeto)
+         * Para Adicionar, Remover ou Mudar um botão, basta alterar esta lista abaixo.
+         * Formato: { nome: "Texto", link: "pagina.html", icone: "nome_do_arquivo.png" }
+         */
+        const CONFIG_BOTOES = [
+            { nome: "Letra",    link: "view_cantor_v4.html",    icone: "letra_white.png" },
+            { nome: "Backing Vocal",    link: "view_cantor_v4.html",    icone: "backingvocal_white.png" },
+            { nome: "Batera",  link: "view_keys_v2.1.html",   icone: "batera_white.png" },
+            { nome: "Baixo",    link: "view_keys_v2.1.html",    icone: "baixo_white.png" },
+            { nome: "Violão",    link: "view_keys_v2.1.html",    icone: "violao_white.png" },
+            { nome: "Guita", link: "view_keys_v2.1.html", icone: "guita_white.png" },            
+            { nome: "Teclado",  link: "view_keys_v2.1.html",  icone: "teclado_white.png" },
+            { nome: "Mix",   link: "master.html",   icone: "mix_white.png" },
+            { nome: "Projeção",   link: "projecao.html",   icone: "projecao_white.png" }
+        ];
+
+        // Caminho padrão para a sua pasta de assets
+        const PATH_ASSETS = "mem-lv/assets/icones/";
+
+        /**
+         * FUNÇÃO DE RENDERIZAÇÃO
+         * Esta função "desenha" os botões na tela baseada no mapa acima.
+         */
+        function renderizarMenu() {
+            const grid = document.getElementById('grid-principal');
+            grid.innerHTML = ""; // Limpa o grid antes de renderizar
+
+            CONFIG_BOTOES.forEach(botao => {
+                // Cria o elemento do botão
+                const card = document.createElement('div');
+                card.className = 'menu-item';
+                
+                // Define a ação de clique
+                card.onclick = () => window.location.href = botao.link;
+
+                // Insere o HTML interno (Ícone + Texto)
+                card.innerHTML = `
+                    <img src="${PATH_ASSETS}${botao.icone}" alt="${botao.nome}" onerror="this.src='${PATH_ASSETS}default.png'">
+                    <span>${botao.nome}</span>
+                `;
+
+                grid.appendChild(card);
+            });
+        }
+
+        // Executa a renderização quando a página carrega
+        window.onload = renderizarMenu;
+
+    </script>
+    <script src="/register-sw.js"></script>
+</body>
+</html>

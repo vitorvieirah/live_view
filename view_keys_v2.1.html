@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MEM Live View - Key</title>
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/png" href="mem-lv/assets/logo_app.png">
+<link rel="apple-touch-icon" href="mem-lv/assets/logo_app.png">
+<link rel="manifest" href="/manifest.json">
+
+<style>
+:root {
+    --bg-color: #000;
+    --text-main: #ffffff; 
+    --header-bg: #474747;
+    --header-text: #888;
+    --region-main: #00b7ff;
+    --surface-color: #000;
+}
+
+body { 
+    background: var(--bg-color);
+    color: var(--header-text);
+    font-family: 'Segoe UI', sans-serif; 
+    margin: 0;
+    /*overflow: hidden; */
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh; 
+}
+
+/* HEADER */
+.header-mem {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 20px;
+    background: var(--header-bg);
+    height: 60px;
+    border-bottom: 1px solid #333;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px; /* Espaço entre a logo e o texto */
+}
+
+.header-logo {
+    height: 40px; /* Tamanho ideal para a barra superior */
+    width: auto;
+    object-fit: contain;
+    margin-bottom: 0; /* Removemos a margem da home */
+}
+
+.header-title {
+    font-weight: 900;
+    color: #fff;
+    font-size: 1.1rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.theme-btn {
+    cursor: pointer;
+    background: #474747;
+    border: 1px solid #636363;
+    color: #888;
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    transition: all 0.2s;
+}
+
+.theme-btn:hover {
+    background: #333;
+    color: #fff;
+}
+
+.song-title-bar {
+    background: #77dcf2;
+    color: #474747; /* Cor que combina com seu projeto */
+    text-align: center;
+    padding: 6px;
+    font-size: 1.5rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    border-top: 2px solid #f2790f;
+    border-bottom: 2px solid #f2790f;
+
+    /* Novos atributos para o Scroll */
+    width: 100%;
+    overflow: hidden; /* Esconde o texto que sai da borda */
+    white-space: nowrap; /* Impede que o texto quebre linha */
+    box-sizing: border-box;
+}
+
+.song-title-text {
+    display: inline-block;
+    white-space: nowrap;
+}
+
+/* Classe que ativamos via JS apenas se houver overflow */
+.marquee-scroll {
+    animation: marquee 15s linear infinite;
+}
+
+@keyframes marquee {
+    0% { transform: translate(2.5%); }    
+    100% { transform: translate(-50%); }
+}
+
+/* =====================================================
+1. GRID GERAL
+=======================================================*/
+/* LAYOUT PRINCIPAL EM DUAS COLUNAS */
+.main-layout {
+    display: flex;
+    flex-direction: row;
+    flex: 1;
+    width: 100%;
+    overflow: hidden;
+}
+
+/* COLUNA DA ESQUERDA (Empilhada) */
+.left-column {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    align-items: center;
+    padding: 10px;
+    min-width: 0;                        /* CRÍTICO: impede que a coluna empurre o Post-it para fora */
+}
+
+/*=============================================================================================
+VU de Dinâmica
+============================================================================================ */
+.intensity-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+}
+
+/* --- NOVO VU DINÂMICA --- */
+.vu-meter {
+    display: flex;
+    gap: 8px;
+    align-items: flex-end;
+    height: 45px;
+    margin-bottom: 8px;
+}
+
+.vu-bar {
+    width: 30px;
+    height: 15px;
+    background-color: #1a1a1a; /* Led desligado */
+    border-radius: 3px;
+    transition: all 0.2s ease;
+}
+
+/* Cores específicas do seu print */
+.active-1 { background-color: #005a2b; color: #005a2b; } /* Verde Escuro */
+.active-2 { background-color: #00FF88; color: #00FF88; } /* Verde Claro */
+.active-3 { background-color: #FFFF00; color: #FFFF00; } /* Amarelo */
+.active-4 { background-color: #FF8800; color: #FF8800; } /* Laranja */
+.active-5 { background-color: #FF0000; color: #FF0000; } /* Vermelho */
+
+/* 5 Níveis de Frequência de Piscar */
+/* ANIMAÇÃO DE BRILHO DISPERSO (BLOOM) */
+@keyframes neon-glow-pulse {
+    0%, 100% { 
+        text-shadow: 
+            0 0 15px currentColor,
+            0 0 40px currentColor,
+            0 0 70px currentColor;
+        filter: brightness(1.3);
+    }
+    50% { 
+        text-shadow: 
+            0 0 10px currentColor,
+            0 0 25px currentColor;
+        filter: brightness(1);
+    }
+}
+
+.speed-1 { animation: neon-glow-pulse 1.5s infinite ease-in-out; }
+.speed-2 { animation: neon-glow-pulse 1.2s infinite ease-in-out; }
+.speed-3 { animation: neon-glow-pulse 0.9s infinite ease-in-out; }
+.speed-4 { animation: neon-glow-pulse 0.5s infinite ease-in-out; }
+.speed-5 { animation: neon-glow-pulse 0.2s infinite linear; }
+
+.intensity-label {
+    font-size: 2.2vw;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 3px;    
+    text-shadow: /* O brilho disperso (Bloom) usando a mesma cor da letra */
+        0 0 12px currentColor, 
+        0 0 25px currentColor;    
+    transition: all 0.3s ease;
+    padding: 5px 15px;
+    display: inline-block;
+}
+
+/*------------------------------------------------------------------
+2. LINHA DE REGIÃO E CUE (DICA) 
+-------------------------------------------------------------------*/
+/* 1. O CONTAINER PAI: Centraliza e dá o respiro das bordas da tela */
+.info-row {
+    display: flex;
+    justify-content: center; /* Centraliza o conjunto na tela */
+    align-items: stretch;    /* Garante que ambos tenham a mesma altura */
+    width: 100%;             /* Usa 90% da largura da viewport (respiro lateral) */
+    max-width: 70vw;
+    margin: 2vh auto;        /* Margem em cima/baixo e centraliza horizontalmente */
+    gap: 2vw;                /* O "pulo do gato" para descolar um box do outro */
+}
+
+/* 2. COLUNAS: Para suportar os Labels (Agora/Próximo) que conversamos */
+.info-column {
+    flex: 1;                 /* Faz cada coluna ocupar exatamente 50% do espaço */
+    display: flex;
+    flex-direction: column;
+    gap: 0.5vh;              /* Espaço entre o label e o box */
+    text-align: center; /* Centraliza o texto do label acima do box */
+}
+
+.info-top-label {
+    font-size: 0.8vw;        /* Label proporcional */
+    color: #888;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+/* 3. REGRAS COMPARTILHADAS: O que torna os boxes irmãos gêmeos em tamanho */
+.region-box, .cue-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 6vh;             /* Altura baseada na altura da tela */
+    font-size: 1.4vw;
+    font-weight: 500;
+    text-transform: uppercase;
+    border: 2px solid #fdfd49;
+    border-radius: 8px !important; /* Arredonda todos os cantos para "descolar" */
+    min-width: 0;            /* Evita que textos longos deformem o box */
+    white-space: nowrap;
+}
+
+/* 4. ESTILOS INDIVIDUAIS: Identidade visual e Alerta */
+.region-box {
+    background: #000;
+    color: #fdfd49;
+}
+
+.cue-box {
+    background: #fdfd49;
+    color: #000;
+    /* Aqui você mantém sua lógica de animação de alerta */
+    transition: background 0.3s ease; 
+}
+
+/* =====================================================
+3. GRID DE ACORDES ATUAL
+=======================================================*/
+
+    /* ----------------------------------------------------------------------
+    3.1 GRID GERAL(Acordes atual) - Define limites, hierarquia e alinhamentos
+    dos elementos dentro do bloco que mostra ciclo(sequencia harmônica) atual
+    -----------------------------------------------------------------------*/
+    .chord-grid-container {
+        width: 95%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    /* ----------------------------------------------------------------------
+    3.2 SLOTS DE COMPASSOS - Cria, organiza e alinha os slots de compassos,
+    ou seja, estrutura de espaço onde os elementos de compasso aparecerão.
+    -----------------------------------------------------------------------*/
+    .chord-grid { 
+        display: flex; 
+        flex-direction: row;         /* Em conjunto com a linha de cima, cria uma linha infinita */
+        gap: 1.5vw;                  /* Espaço entre os Slots */
+        justify-content: center;     /* Alinha no centro */
+        align-items: stretch;        /* Padroniza altura dos slots */
+        width: 98%;                  /* Espaço lateral p/ ñ encostar nas bordas */
+        perspective: 1000px;         /* Efeito 3D */
+    }
+
+    /* ----------------------------------------------------------------------
+    3.3 BOX DE COMPASSOS - Desenha os blocos que representa cada compasso.
+    Organiza, delimita, alinha, estiliza e exibe os acordes dentro de cada
+    bloco(quadradinho) que representa cada compasso
+    -----------------------------------------------------------------------*/
+    .chord-box {
+    /* LOGICA 1: Flexibilidade Total */
+    flex: 1; 
+    min-width: 0;           /* ESSENCIAL: permite que o flex-item encolha abaixo do tamanho do conteúdo */
+    max-width: 300px; 
+    
+    /* LOGICA 2: Geometria Adaptativa */
+    /* Removido aspect-ratio fixo para evitar brigas com o conteúdo */
+    min-height: 80px;       /* Garante uma altura mínima de "visor" */
+    height: auto;           /* Deixa o conteúdo respirar */
+
+    /* LOGICA 3: Centralização sem cortes */
+    display: flex;               
+    align-items: center;
+    justify-content: center;
+    padding: 10px 5px;      /* Respiro lateral para o texto não tocar nas bordas */
+    
+    /* LOGICA 4: Fonte Dinâmica e Segurança de Escrita */
+    font-size: clamp(0.8rem, 2.5vw, 2.5rem); 
+    font-weight: 900;
+    line-height: 1;         /* Voltamos para 1 para evitar cortes no topo/base */
+    text-align: center;
+    
+    /* LOGICA 5: Proteção Anti-Encavalamento */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;  /*O "seguro" contra nomes de acordes gigantes */
+
+    /* LOGICA 6: Estética de Hardware */
+    color: #bbb;
+    background: #1a1a1a;
+    border-radius: 12px;
+    border: 2px solid #333;
+    box-shadow: 0 4px 0 #000;
+    box-sizing: border-box;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+    /* ----------------------------------------------------------------------
+    3.4 BOX DE COMPASSOS ATIVO - Como ele fica quando estiver ativo
+    -----------------------------------------------------------------------*/
+    .chord-box.active {
+        color: #000 !important; 
+        background: linear-gradient(180deg, #00FF88 0%, #008844 100%);
+        border-color: #00FF88;
+        box-shadow: 0 0 30px rgba(0, 255, 136, 0.4),
+                    inset 0 4px 4px rgba(255, 255, 255, 0.5);
+        transform: translateY(-5px);
+        z-index: 10;
+    }
+
+    /* ----------------------------------------------------------------------
+    3.5 BOX DE COMPASSOS PASSADOS - Como ele fica depois que os acorde ja passaram
+    -----------------------------------------------------------------------*/
+    .chord-box.passed {
+        color: #444;
+        background: #0d0d0d;
+        border-color: #222;
+        opacity: 0.7;
+        box-shadow: none;
+        transform: scale(0.95);
+    }
+    .progress-bg { 
+        width: 100%; 
+        height: 10px; 
+        background: #111; 
+        margin-top: 15px; 
+        border-radius: 5px; 
+        overflow: hidden; 
+    }
+
+    .cycle-progress-fluid { 
+        height: 100%; 
+        width: 0%; 
+        background: #00FF88; 
+        box-shadow: 0 0 20px #00FF88; 
+        transition: width 0.1s linear; 
+    }
+
+/*=================================================================================
+ 4. GRID DE ACORDE DO PRÓXIMO CICLO
+ ================================================================================*/
+.footer-group { 
+    display: flex; 
+    flex-direction: column; 
+    align-items: center; 
+    gap: 2px; 
+    width: 100%;
+    margin-top: 10px;
+}
+
+
+/* Estilo para os textos "PRÓXIMO" e "LETRA" */
+.footer-label {
+    font-size: 0.8vw; /* Bem pequeno para não brigar com o conteúdo */
+    font-weight: 500;
+    color: #555; /* Cor cinza escura para ficar discreto */
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 5px;
+    width: 100%;
+    text-align: center;
+}
+
+/* Linha separadora entre os blocos */
+.footer-separator {
+    width: 70%; /* Não ocupa a tela toda, fica centralizado */
+    height: 3px;
+    background: linear-gradient(90deg, transparent, #333, transparent);
+    margin: 15px 0;
+    opacity: 0.7;
+}
+
+.next-grid { 
+    display: flex; 
+    flex-direction: row; 
+    gap: 0.8vw; /* Proporcional ao gap principal (1.5vw) */
+    justify-content: center;
+    width: 60%; /* Mais estreito que o principal (98%) para dar hierarquia */
+    margin-bottom: 10px;
+}
+
+.next-box { 
+    /* Herdando a Geometria e Estilo do Principal */
+    flex: 1;
+    aspect-ratio: 2 / 1; 
+    display: flex; 
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px; /* Bordas proporcionais */
+    
+    /* Cores e Sombra de Hardware (Baseado no seu design) */
+    color: #888; /* Fonte mais apagada */
+    background: #111; 
+    border: 1px solid #222;
+    box-shadow: 0 2px 0 #000;
+    opacity: 0.6; /* Fica em segundo plano */
+    
+    /* Fonte Proporcional */
+    font-size: clamp(0.5rem, 1.5vw, 1.5rem);
+    font-weight: 900;
+    line-height: 0;
+    padding-bottom: 0.8vh; /* Correção ótica proporcional */
+    
+    transition: all 0.2s ease;
+    box-sizing: border-box;
+}
+
+/* O "Brilho" de quando o próximo ciclo está prestes a entrar */
+.next-box.highlight {
+    opacity: 1 !important;
+    color: #222222 !important; 
+    background: linear-gradient(180deg, #fdfd49 0%, #b19101 100%);
+    border-color: #ffff94;
+    box-shadow: 0 0 30px rgba(251, 255, 0, 0.4),
+                    inset 0 4px 4px rgba(255, 255, 255, 0.5);
+    transform: translateY(-5px);
+    z-index: 10;
+}
+
+.lyrics-text { 
+    font-size: 3vw; 
+    font-weight: 500; 
+    color: var(--text-main); 
+    text-transform: uppercase; 
+    text-align: center; 
+}
+
+/* COLUNA DA DIREITA (POST-IT) */
+.postit-container {
+    flex: 0 0 22vw; /* Em vez de px, usamos vw para ser proporcional à tela */
+    min-width: 280px; /* Garante que não fique fino demais em telas menores de PC */
+    display: flex;
+    justify-content: center;
+    padding-top: 20px;
+    height: 100%; /* Garante que acompanhe a altura da tela */
+}
+
+.postit-content {
+    background: #FFED9D;
+    width: 220px;
+    min-height: 520px;
+    padding: 40px 15px;
+    box-shadow: 10px 10px 30px rgba(0,0,0,0.6);
+    position: relative;
+    text-align: center;
+    border-radius: 2px;
+}
+
+.postit-header { 
+    font-weight: 900; 
+    border-bottom: 2px solid rgba(0,0,0,0.1); 
+    margin: -40px -15px 15px -15px; /* Compensa o padding do postit-content */
+    padding: 10px 0;
+    color: #000; 
+    font-size: 1.2vw;
+    width: calc(100% + 30px); /* Ajuste exato da largura */
+    transition: background-color 0.3s ease;
+}
+
+#personal-notes { 
+    font-size: 1.6vw; 
+    font-weight: 800; 
+    color: #111; 
+    line-height: 1.4; 
+    font-family: 'Arial Black', sans-serif;
+}
+
+/*==================================================================================================
+ANIMAÇÃO DE ALERTA
+==================================================================================================*/
+@keyframes alert-glow-master {
+    0%, 100% { 
+        filter: brightness(1);
+        box-shadow: 0 0 5px rgba(255, 0, 0, 0);
+    }
+    50% { 
+        filter: brightness(1.2);
+        box-shadow: 0 0 30px rgba(255, 0, 0, 0.8);
+        background-color: #ffdbdb;
+    }
+}
+
+    /*-----------------------------------------------------------------------------------------------
+    SETORES EM ALERTA
+    -----------------------------------------------------------------------------------------------*/
+    .alert-active-postit {
+        border: 3px solid #ff0000 !important;
+        animation: alert-glow-master 0.6s infinite ease-in-out !important;
+    }
+
+    .alert-active-postit .postit-header {
+        background-color: #ff0000 !important;
+        color: #ffffff !important;
+    }
+
+    .alert-active-cue {
+        color: #ff0000 !important;
+        text-shadow: 0 0 15px #ff0000;
+        animation: alert-glow-master 0.6s infinite ease-in-out !important;
+        /* Aqui não usamos background-color para não manchar o fundo da letra */
+        background: transparent !important; 
+    }
+
+/* Lógica de cores para o Tema Claro */
+body.light-mode {
+    --bg-color: #f0f0f0;
+    --header-bg: #e0e0e0;
+    --header-text: #333;
+    --text-main: #008844;
+}
+
+/* Garante que o Post-it e outros textos fiquem legíveis no modo claro */
+body.light-mode .postit-content {
+    background: #fff9e0;
+    box-shadow: 5px 5px 15px rgba(0,0,0,0.1);
+}
+
+body.light-mode .intensity-label {
+    filter: brightness(0.8); /* Ajusta o amarelo para não sumir no branco */
+}
+
+body.light-mode .next-box {
+    color: #444;
+}
+
+/* =====================================================
+   RESPONSIVIDADE (PARA CELULAR/TABLETS)
+=======================================================*/
+@media (max-width: 800px), (orientation: portrait) {
+    /*-----------------------------------------------------------------------------------
+    1. O Layout principal deixa de ser linha e vira uma pilha (coluna)
+    -----------------------------------------------------------------------------------*/
+    .main-layout {
+        flex-direction: column;
+        overflow-y: auto; /* Permite rolar para baixo para ver a nota se a tela for curta */
+    }
+
+    /*-----------------------------------------------------------------------------------
+    2. O Post-it deixa de ter largura fixa e ocupa a largura toda
+    ------------------------------------------------------------------------------------*/
+    .postit-container {
+        flex: 0 0 auto;          /* Permite que ele cresça conforme o conteúdo */
+        width: 90vw;             /* Ocupa quase toda a largura do celular */
+        margin: 2vw auto;        /* Centraliza com respiro nas laterais */
+        padding: 20px 0;
+        min-height: auto;        /* Remove a altura mínima gigante para não sobrar buraco */
+    }
+
+    .postit-content {
+        width: 90%;      /* Centraliza o papel do post-it na tela do celular */
+        min-height: auto; /* Deixa o papel encolher se tiver pouca nota */
+        max-height: 35vh; /* Impede que ele ocupe mais de 35% da altura da tela */
+        overflow-y: auto; /* Se o músico escrever a Bíblia no KEYS, aparece uma rolinha dentro do papel */
+        margin: 0 auto;
+    }
+
+    .postit-header {
+        font-size: 6vw !important;
+    }
+    
+    /*------------------------------------------------------------------------------------
+    3. Gride de acordes
+    ------------------------------------------------------------------------------------*/
+    .chord-grid {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;                /* Mantém todos na mesma linha */
+        justify-content: space-between !important;   /* Distribui o espaço entre eles */
+        gap: 6px !important;                         /* Espaçamento menor para ganhar área útil */
+        width: 100% !important;
+        padding: 5px !important;
+        box-sizing: border-box;
+    }
+
+    .chord-box {
+        flex: 1;                                           /* O segredo: flex: 1 faz todos os boxes terem exatamente o mesmo tamanho dividindo a largura total disponível */       
+        min-height: 0 !important;
+        height: 6vh !important;
+        min-width: 0;                                      /* Permite que o box encolha se necessário */
+        font-size: clamp(0.8rem, 2.5vw, 2.5rem);                                  /* Ajuste de fonte responsivo: se o texto for grande, ele diminui um pouco */
+        white-space: nowrap !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        padding: 0 5px !important;
+        border-radius: 6px !important;
+    }
+
+
+    /*-----------------------------------------------------------------------------------
+    GRID PRÓXIMO ACORDE
+    ------------------------------------------------------------------------------------*/
+    .next-grid {
+        width: 80% !important; /* Ganha largura no celular */
+        gap: 5px;
+    }
+
+    .next-box {
+        width: 18vw;
+        height: 10vw;
+        font-size: clamp(0.8rem, 2.5vw, 2.5rem); 
+        padding-bottom: 0.3vh;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /*-----------------------------------------------------------------------------------
+    LETRA DA MÚSICA
+    ------------------------------------------------------------------------------------*/
+    .lyrics-text {
+        font-size: 6vw !important; /* Aumenta significativamente no celular */
+        margin-top: 10px;
+        line-height: 1.2;
+    }
+
+    .footer-label {
+        font-size: 2vw !important; /* Aumenta o rótulo para ficar legível no celular */
+        margin-bottom: 8px;
+        color: #888; /* No celular, um cinza um pouco mais claro ajuda na leitura */
+    }
+
+    .footer-separator {
+        width: 70%; /* No celular o separador pode ser um pouco mais largo */
+        margin: 12px 0;
+    }
+
+    
+    /*------------------------------------------------------------------------------------
+    3. AJUSTA OS TEXTOS AUXILIARES
+    ------------------------------------------------------------------------------------*/
+    .intensity-label {
+        font-size: 6vw !important;
+    }
+
+    .info-row {
+        width: 95vw !important;    /* Deixa 2.5vw de margem em cada lado */
+        margin: 1.5vh auto !important; /* Espaço vertical para não colar no header */
+        gap: 3vw !important;       /* Espaço proporcional entre Agora e Próximo */
+        display: flex !important;
+        flex-direction: row !important; /* Mantém lado a lado como você pediu */
+    }
+
+    /* 2. As Colunas: Mantêm o alinhamento vertical do Label + Box */
+    .info-column {
+        flex: 1 !important;        /* Divide a tela exatamente em 50/50 */
+        gap: 0.5vh !important;
+    }
+
+    /* 3. Labels: Ajusta o tamanho da fonte para a tela pequena */
+    .info-top-label {
+        font-size: 3vw !important; /* Escala com a largura do celular */
+        margin-left: 1vw !important;
+    }
+
+    /* 4. Os Boxes: Ajuste de altura e fonte interna */
+    .region-box, .cue-box {
+        height: 12vw !important;   /* Altura proporcional à largura para manter o aspecto */
+        font-size: 4.5vw !important; /* Fonte grande o suficiente para o músico ler de longe */
+        border-width: 2px !important;
+        border-radius: 6px !important; /* Arredondamento para o efeito "descolado" */
+        padding: 0 5px !important;  /* Proteção interna para o texto não tocar na borda do box */
+    }
+
+    /*------------------------------------------------------------------------------------
+    TEXTO DENTRO DO POST-IT
+    ------------------------------------------------------------------------------------*/
+    #personal-notes {
+        font-size: 5vw !important; /* Deixa as anotações Keys legíveis no celular */
+    }
+
+}
+
+</style>
+</head>
+
+<!-- =================================================
+ BLOCO HTML
+===================================================-->
+
+<body class="dark-mode">
+
+<header class="header-mem">
+    <div class="header-left">
+        <img src="mem-lv/assets/logo/logo_mem_redonda.png" alt="Logo" class="header-logo">
+        <span class="header-title">MEM Live View</span>
+    </div>
+    
+    <button onclick="window.location.href='home.html'" class="theme-btn">Início</button>
+    <!--<button onclick="toggleTheme()" class="theme-btn">🌓 TEMA</button>  -->  
+</header>
+
+<div id="song-title-bar" class="song-title-bar">
+    <span id="song-title-text" class="song-title-text">CARREGANDO...</span>
+</div>
+
+<div class="main-layout">
+    <div class="left-column">
+
+        <div class="info-row">
+            <div class="info-column">
+                <span class="info-top-label">AGORA</span>
+                <div id="region-display" class="region-box">---</div>
+            </div>
+            <div class="info-column">
+                <span class="info-top-label">PRÓXIMO</span>
+                <div id="cue-display" class="cue-box">---</div>
+            </div>
+        </div>
+        
+        <div class="intensity-section">
+            <div class="vu-meter" id="vu-meter">
+                <div class="vu-bar"></div>
+                <div class="vu-bar"></div>
+                <div class="vu-bar"></div>
+                <div class="vu-bar"></div>
+                <div class="vu-bar"></div>
+            </div>
+            <div id="intensity-display" class="intensity-label">DINÂMICA</div>
+        </div>        
+
+        <div class="chord-grid-container">            
+            <div id="main-grid" class="chord-grid"></div>
+            <div class="progress-bg">
+                <div id="cycle-progress" class="cycle-progress-fluid"></div>
+            </div>            
+        </div>
+
+        <div class="footer-group">
+            <div class="footer-separator"></div>
+            <div class="footer-label">PRÓXIMO</div>
+            <div id="next-grid" class="next-grid"></div>
+            <div class="footer-separator"></div>
+            <div class="footer-label">LETRA</div>
+            <div id="lyrics-display" class="lyrics-text">AGUARDANDO...</div>
+        </div>
+    </div>
+
+    <aside class="postit-container">
+        <div class="postit-content">            
+            <div class="postit-header">🎹 KEYS</div>
+            <div id="personal-notes">Sem notas.</div>
+        </div>
+    </aside>
+</div>
+
+<script src="main.js"></script>
+
+
+<script>    
+    /* ================================================================================
+    [JS] - JAVASCRIPT - Funções de Interface 
+    =================================================================================*/
+
+        /*--------------------------------------------------------------------------------
+        [JS01] - GERENCIAMENTO DE TEMA (MODO CLARO/ESCURO)
+        Responsável por alternar a aparência visual e salvar a preferência localmente.
+        --------------------------------------------------------------------------------*/
+
+            /*______________________________________________________________________________
+            [JS01.1] - Função acionada quando o usuário clica no botão de tema.
+            Alterna a classe 'light-mode' no body e salva o estado atual no localStorage.
+            ________________________________________________________________________________*/
+                function toggleTheme(){
+                /*[1]*/ document.body.classList.toggle("light-mode"); 
+                /*[2]*/localStorage.setItem("tema_mem",document.body.classList.contains("light-mode")?"light":"dark"); 
+                }
+                       
+            /*______________________________________________________________________________
+            [JS01.2] - CONDIÇÃO DE INICIALIZAÇÃO: Ao carregar a página,
+            verifica se o usuário já tinha uma preferência salva. Caso sim, se for "light",
+            aplica o tema automaticamente.
+            ________________________________________________________________________________*/                  
+                    
+                if(localStorage.getItem("tema_mem")==="light") document.body.classList.add("light-mode");
+
+        /*--------------------------------------------------------------------------------
+        [JS02] - UTILITÁRIOS (HELPERS)
+        Funções independentes que dão suporte ao sistema
+        --------------------------------------------------------------------------------*/
+
+            /*______________________________________________________________________________
+            [JS02.1] - FORMATADOR DE TEXTO (UNESCAPE)
+            Converte caracteres de controle de texto (\n, \t) para entidades HTML
+            ou tabulações reais, garantindo a formatação visual correta no navegador.
+            ________________________________________________________________________________*/
+                function unescape_newline(v){
+                    return v.replace(/\\n/g,"<br>").replace(/\\t/g,"\t");
+                }
+
+            /*______________________________________________________________________________
+            [JS02.2] - EXTRATOR DE TAGS (REGEX)
+            Busca um conteúdo específico dentro de um texto usando uma tag delimitadora.
+            - text: O texto bruto completo vindo do Reaper.
+            - tag: A tag a ser buscada (ex: "[KEYS]").
+            Retorna apenas o conteúdo contido entre a tag e a próxima ocorrência.
+            ________________________________________________________________________________*/
+                function getTagContent(text, tag) {
+                    if(!text) return ""; 
+                    var regex = new RegExp(tag.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + "\\s*([\\s\\S]*?)(?=\\s*\\[|$)", "i"); // Cria um padrão Regex dinâmico para isolar a tag e capturar o que vem depois
+                    var match = text.match(regex);
+                    return match ? match[1].trim() : "";
+                }
+
+            
+            /*______________________________________________________________________________
+            [JS02.3] - MAPA DE CONFIGURAÇÃO DE DINÂMICAS
+            Dicionário de referência que traduz o valor numérico (0-5) vindo da track 
+            de dinâmica do Reaper para as propriedades visuais correspondentes 
+            (legenda, cor e classe de animação).
+            ________________________________________________________________________________*/
+                const levelsMap = {
+                        0: { name: "SILÊNCIO", color: "#444", speed: "" },
+                        1: { name: "SUAVE", color: "#005a2b", speed: "speed-1" },
+                        2: { name: "FRACO", color: "#00FF88", speed: "speed-2" },
+                        3: { name: "MODERADO", color: "#FFFF00", speed: "speed-3" },
+                        4: { name: "FORTE", color: "#FF8800", speed: "speed-4" },
+                        5: { name: "EXPLOSIVO", color: "#FF0000", speed: "speed-5" }
+                    };
+
+            /*______________________________________________________________________________
+            [JS02.4] - ARMAZENAMENTO DO TITULO DA MUSICA
+            Variável global para armazenar o título atual
+            ________________________________________________________________________________*/  
+                var lastTitle = "";      
+
+                function RenderTitle(newTitle) {
+                // 1. "Guard Clause": Se o título é igual ao anterior, não faz ABSOLUTAMENTE NADA.
+                // Isso impede que o DOM seja redesenhado a cada 30ms.
+                if (newTitle === lastTitle) return; 
+                
+                lastTitle = newTitle; // Atualiza o estado
+                
+                var titleEl = document.getElementById("song-title-text");
+                var parentEl = document.getElementById("song-title-bar");
+                
+                if (titleEl && parentEl) {
+                    titleEl.innerText = newTitle;
+                    
+                    // Remove a classe para resetar a animação e o cálculo
+                    titleEl.classList.remove("marquee-scroll");
+                    
+                    // Pequeno delay para o navegador medir o texto atualizado
+                    setTimeout(() => {
+                        if (titleEl.scrollWidth > parentEl.clientWidth) {
+                            titleEl.innerHTML = newTitle + "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;" + newTitle;
+                            titleEl.classList.add("marquee-scroll");
+                        }
+                    }, 50);
+                }
+            }
+
+        /*--------------------------------------------------------------------------------
+        [JS03] - NÚCLEO DE COMUNICAÇÃO (ENGINE)
+        Responsável por receber os dados do Reaper, processar o estado do projeto
+        e atualizar todos os elementos da interface em tempo real.
+        --------------------------------------------------------------------------------*/
+        function wwr_onreply(results){
+            /*______________________________________________________________________________
+            [JS03.1] - PARSING DE DADOS
+            Converte a string bruta recebida do Reaper em um objeto 'data' 
+            para fácil acesso às propriedades (ex: data.dyn_value).                
+            ________________________________________________________________________________*/
+                // PRIMEIRO: Preenchemos o objeto data (IMPORTANTE)
+                var ar = results.split("\n");
+                var data = {};
+
+                for(var x=0; x<ar.length; x++){
+                    var tok = ar[x].split("\t");
+                    if(tok[1]==="XR_Lyrics") data[tok[2]] = tok[3];
+                }
+
+            /*______________________________________________________________________________
+            [JS03.2] - MAPEAMENTO DA INTERFACE
+            Busca os elementos do DOM uma única vez por ciclo para otimizar 
+            o desempenho da atualização.
+            ________________________________________________________________________________*/    
+                // AGORA definimos as variáveis de controle com os dados já carregados
+                var rawNotes = data.personal_notes_raw || "";
+                var tagsNoRadar = data.tags_on_radar || ""; 
+                var cueAlertAtivo = (data.cue_alert === "1");
+                var intensityTxt = document.getElementById("intensity-display");
+                var vuContainer = document.getElementById("vu-meter");
+                var cueBox = document.getElementById("cue-display");
+                var regBox = document.getElementById("region-display");
+                var notesEl = document.getElementById("personal-notes");
+                var postitContent = document.querySelector(".postit-content");
+
+            /*______________________________________________________________________________
+            [JS03.3] - SESSÃO DE ATUALIZAÇÕES
+            Processa os dados capturados em cada "bloco(Grid de visualização)", Extrai, Formata,
+            Organiza e Envia os dados para os destinos corretos. 
+            ________________________________________________________________________________*/    
+
+                /*[JS03.3.1] ATUALIZAÇÃO DAS NOTAS NO POST-IT 
+                Extrai apenas o que está depois de [KEYS] ou mostra tudo se não existir tag
+                ----------------------------------------------------------------------------*/
+
+                    if(notesEl) {                
+                        var cleanNotes = getTagContent(rawNotes, "[KEYS]");
+                        notesEl.innerHTML = cleanNotes !== "" ? unescape_newline(cleanNotes) : "Sem notas.";
+                    }
+
+                /*[JS03.3.2] ATUALIZAÇÃO DE ALERTAS VISUAIS - CUES E POST-IT
+                Gerencia estados de alerta para CUE e POST-IT baseados no radar do Reaper, emitindo
+                o sinal de alerta, pisca em vermelho, quando existir a informação de alerta dentro do Reaper
+                No caso do post-it, ativa com gatilhos de tags que referencia o viwer, ou seja,
+                só pisca no viwer tagueado.
+                ----------------------------------------------------------------------------*/            
+                    // 1. Alerta da CUE
+                    if (cueAlertAtivo) {
+                        if(cueBox) cueBox.classList.add("alert-active-cue");
+                    } else {
+                        if(cueBox) cueBox.classList.remove("alert-active-cue");
+                    }
+
+                    // 2. Alerta do POST-IT (Pisca se houver [KEYS] no radar)
+                    if (tagsNoRadar.includes("[KEYS]")) {
+                        if(postitContent) postitContent.classList.add("alert-active-postit");
+                    } else {
+                        if(postitContent) postitContent.classList.remove("alert-active-postit");
+                    }
+
+                /*[JS03.3.3] ATUALIZAÇÃO DE DINÂMICA - VU METER
+                Aplica os estados visuais (legenda, cor e animação) consultando o 
+                dicionário 'levelsMap' (definido em [JS02.4]) com base no valor 
+                numérico recebido da track de dinâmica.
+                ----------------------------------------------------------------------------*/            
+                    var dVal = parseInt(data.dyn_value || 0); 
+                    var bars = vuContainer.getElementsByClassName("vu-bar");                  
+                    var current = levelsMap[dVal] || levelsMap[0];
+
+                    // Atualiza o label(texto) da legenda
+                    if(intensityTxt) {
+                        intensityTxt.innerText = current.name;
+                        intensityTxt.style.color = current.color;
+                        intensityTxt.className = "intensity-label " + current.speed;
+                    }
+
+                    // Atualiza as barras do VU
+                    for(var i = 0; i < 5; i++) {
+                        bars[i].className = "vu-bar"; 
+                        if(i < dVal) {
+                            bars[i].classList.add("active-" + (i + 1), current.speed);
+                            bars[i].style.animationDelay = (i * 0.05) + "s";
+                        }
+                    }
+
+                /*[JS03.3.4] ATUALIZAÇÃO DAS CUES
+                Exibe o "MAPA" da musica dividido em dois estados, "AGORA" e "PRÓXIMO" baseado
+                baseado nas regiões do projeto. Apenas quando existir um gatilho(Empty Intem)
+                na track "Cues" a exibição "PRÓXIMO" mostrará o estado de alerta referente.
+                ----------------------------------------------------------------------------*/
+                    if(cueBox) cueBox.innerText = (data.cue_display && data.cue_display !== "") ? data.cue_display : "PADRÃO";
+                    if(regBox) regBox.innerText = (data.region_name || "---").toUpperCase();
+
+                /*[JS03.3.5] ATUALIZAÇÃO: GRID DE ACORDES
+                Gerencia a criação dinâmica dos grids e a marcação de progresso em
+                uma barra animada.
+                ----------------------------------------------------------------------------*/    
+                    // --- GRID DE ACORDES E PROGRESSO ---
+                    var count = parseInt(data.cycle_count || 0);
+                    var grid = document.getElementById("main-grid");
+                    var ngrid = document.getElementById("next-grid");
+
+                    if(count > 0 && grid) {
+                        // Recria os elementos apenas se a contagem mudar
+                        if(grid.children.length !== count) {
+                            grid.innerHTML = ""; ngrid.innerHTML = "";
+                            for(var i=0; i<count; i++) {
+                                grid.innerHTML += `<div id="c${i}" class="chord-box"></div>`;
+                                ngrid.innerHTML += `<div id="n${i}" class="next-box"></div>`;
+                            }
+                        }
+
+                        // Atualiza estado dos acordes e progresso
+                        var activeIdx = parseInt(data.chord_active_idx);
+                        var triggerNext = data.trigger_next === "1";
+                        var progEl = document.getElementById("cycle-progress");
+                        if(progEl) progEl.style.width = (data.dyn_progress || 0) + "%";
+
+                        // Loop de atualização de cada caixa de acorde
+                        for(var i=0; i<count; i++){
+                            var cEl = document.getElementById("c"+i);
+                            if(cEl) {
+                                cEl.innerText = data["grid_chord_"+i] || "";
+                                cEl.classList.remove("active", "passed");
+                                if(i < activeIdx) cEl.classList.add("passed");
+                                else if(i === activeIdx) cEl.classList.add("active");
+                            }
+                            var nEl = document.getElementById("n"+i);
+                            if(nEl) {
+                                nEl.innerText = data["next_chord_"+i] || "";
+                                nEl.classList.toggle("highlight", triggerNext && i === 0);
+                            }
+                        }
+                    }
+
+                /*[JS03.3.6] ATUALIZAÇÃO DAS LETRAS
+                ----------------------------------------------------------------------------*/ 
+                var lyrEl = document.getElementById("lyrics-display");
+                if(lyrEl) lyrEl.innerHTML = (data.text && data.text !== "--XR-NO-TEXT--") ? unescape_newline(data.text) : "";
+
+                /*[JS03.3.7] ATUALIZAÇÃO DO TÍTULO 
+                Chamamos a função externa. Ela mesma decidirá se precisa atualizar o DOM ou não.
+                ----------------------------------------------------------------------------*/ 
+                RenderTitle(data.project_name || "PROJETO SEM NOME");
+        }
+
+    wwr_start();
+
+    // Monta a requisição base
+    var req = "GET/PROJEXTSTATE/XR_Lyrics/cycle_count;GET/PROJEXTSTATE/XR_Lyrics/chord_active_idx;GET/PROJEXTSTATE/XR_Lyrics/region_name;GET/PROJEXTSTATE/XR_Lyrics/trigger_next;GET/PROJEXTSTATE/XR_Lyrics/dyn_value;GET/PROJEXTSTATE/XR_Lyrics/cue_display;GET/PROJEXTSTATE/XR_Lyrics/cue_alert;GET/PROJEXTSTATE/XR_Lyrics/dyn_progress;GET/PROJEXTSTATE/XR_Lyrics/text;GET/PROJEXTSTATE/XR_Lyrics/personal_notes_raw;GET/PROJEXTSTATE/XR_Lyrics/tags_on_radar;GET/PROJEXTSTATE/XR_Lyrics/project_name;";
+
+    // Loop correto para buscar até 8 acordes (ajuste se precisar de mais)
+    for(var i=0; i<8; i++){
+        req += "GET/PROJEXTSTATE/XR_Lyrics/grid_chord_" + i + ";GET/PROJEXTSTATE/XR_Lyrics/next_chord_" + i + ";";
+    }
+
+    // Inicia a repetição (30ms está ótimo para fluidez)
+    wwr_req_recur(req, 30);
+</script>
+<script src="/register-sw.js"></script>
+</body>
+</html>

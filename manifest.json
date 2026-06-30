@@ -1,0 +1,16 @@
+{
+  "name": "MEM Live View",
+  "short_name": "MEM Live View",
+  "start_url": "/home.html",
+  "display": "standalone",
+  "display_override": ["fullscreen", "standalone"],
+  "background_color": "#000",
+  "theme_color": "#000000",
+  "icons": [
+    {
+      "src": "/mem-lv/assets/logo/logo_mem_quadrada.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
